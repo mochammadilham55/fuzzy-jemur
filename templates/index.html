@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy Jemur: waktu jemur hasil panen di Jember</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site">
+  <h1>Fuzzy Jemur</h1>
+  <p>Kapan sebaiknya menjemur gabah, kopi, kakao, atau tembakau, dihitung dengan logika fuzzy dari prakiraan cuaca BMKG.</p>
+</header>
+
+<main>
+  <form id="form" class="card" novalidate>
+    <div class="row">
+      <label>Komoditas
+        <select id="kom">
+          <option value="gabah">Gabah</option>
+          <option value="kopi">Kopi</option>
+          <option value="kakao">Kakao</option>
+          <option value="tembakau">Tembakau</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Kecamatan
+        <select id="kec"></select>
+      </label>
+      <label>Desa / Kelurahan
+        <select id="desa"></select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Kode wilayah (adm4)
+        <input id="adm4" value="{{ default_adm4 }}" inputmode="decimal" autocomplete="off"
+               aria-describedby="adm4-err">
+      </label>
+      <button id="go" type="submit">Tampilkan prakiraan</button>
+    </div>
+    <p id="adm4-err" class="err" hidden></p>
+  </form>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <div id="hasil" hidden>
+    <section id="best" class="card focal" aria-labelledby="best-h"></section>
+    <section id="estimasi" class="card" aria-labelledby="est-h"></section>
+    <section class="card" aria-labelledby="slots-h">
+      <h2 id="slots-h">Skor kelayakan per jam</h2>
+      <div id="slots"></div>
+    </section>
+  </div>
+</main>
+<footer>Final Project Kecerdasan Buatan · Data cuaca: BMKG · Kode wilayah: Kemendagri</footer>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
