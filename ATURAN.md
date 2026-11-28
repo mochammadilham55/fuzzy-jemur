@@ -65,7 +65,7 @@ Konversi skor ke hari tipikal adalah asumsi model, bukan dari jurnal:
 
 ## Rujukan
 
-1. Pusat Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. (2024, 21 Maret). *Info Teknologi: Pascapanen Padi: Teknologi Pengeringan dan Penyimpanan*. Disarikan dari *Inovasi Budi Daya Padi* (2017). https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-pascapanen-padi-teknologi-pengeringan-dan-penyimpanan
+1. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. (2024, 21 Maret). *Info Teknologi: Pascapanen Padi: Teknologi Pengeringan dan Penyimpanan*. Disarikan dari *Inovasi Budi Daya Padi* (2017). https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-pascapanen-padi-teknologi-pengeringan-dan-penyimpanan
 2. Mousa, W., Ghazali, F. M., Jinap, S., Ghazali, H. M., & Radu, S. (2014). Sorption isotherms and isosteric heats of sorption of Malaysian paddy. *Journal of Food Science and Technology*, 51(10), 2656–2663. https://doi.org/10.1007/s13197-012-0799-4
 3. Salvatierra-Rojas, A., Torres-Toledo, V., & Müller, J. (2020). Influence of surface reflection (albedo) in simulating the sun drying of paddy rice. *Applied Sciences*, 10(15), 5092. https://www.mdpi.com/2076-3417/10/15/5092
 4. Uji kinerja penjemuran gabah pada para-para mekanis. *Jurnal Teknik Pertanian Lampung*, 3(1), 91–102. https://jurnal.fp.unila.ac.id/index.php/JTP/article/download/411/388 *(penulis dan tahun belum diperiksa dari PDF aslinya)*
