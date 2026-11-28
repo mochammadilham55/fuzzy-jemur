@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cls = (l) => l.replace(" ", "");
 const barColor = (s) => (s >= 65 ? "var(--ok)" : s >= 40 ? "var(--mid)" : "var(--bad)");
-const NAMES = { t: "Suhu", hu: "Lembap", tp: "Hujan", tcc: "Awan", ws: "Angin" };
+const NAMES = { hujan: "Hujan", kelembapan: "Lembap", awan: "Awan" };
 const ADM4_RE = /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/;
 const SUMBER = { live: "Data langsung BMKG", cache: "Data cache, BMKG tidak terjangkau", sample: "Data sampel, BMKG tidak terjangkau" };
 let WILAYAH = [];
@@ -26,19 +26,19 @@ function bar(pct, color) {
 
 function slotHTML(s, i, best) {
   const isBest = s.local === best;
-  const rules = s.rules.slice(0, 6).map((r) => `<div class="r">R${r.id} (α=${r.w}) → ${esc(r.out)}<br><span class="muted">${esc(r.text)}</span></div>`).join("");
-  const mu = Object.entries(s.mu).map(([v, d]) => `${NAMES[v]}: ` + Object.entries(d).filter(([, x]) => x > 0).map(([n, x]) => `${n} ${x}`).join(", ")).join(" | ");
+  const rules = s.aturan_aktif.map((r) => `<div class="r">R${r.no} (α=${r.alpha}) → ${esc(r.maka)}<br><span class="muted">${esc(r.teks)}</span></div>`).join("");
+  const mu = Object.entries(s.derajat).map(([v, d]) => `${NAMES[v]}: ` + Object.entries(d).filter(([, x]) => x > 0).map(([n, x]) => `${n} ${x}`).join(", ")).join(" | ");
   return `<div class="slot${isBest ? " best" : ""}">
     <button type="button" class="slot-head" aria-expanded="false" aria-controls="det-${i}">
       <span class="top"><span class="when">${esc(fmtTime(s.local))}${isBest ? '<span class="tag-best">Terbaik</span>' : ""}</span>
         <span class="badge ${cls(s.label)}">${esc(s.label)} · ${s.skor}</span></span>
       ${bar(s.skor, barColor(s.skor))}
-      <span class="vals"><span>${esc(s.desc)}</span><span>${s.t}°C</span><span>RH ${s.hu}%</span><span>Hujan ${s.tp} mm</span><span>Awan ${s.tcc}%</span><span>Angin ${s.ws} km/j</span></span>
+      <span class="vals"><span>${esc(s.desc)}</span><span>RH ${s.hu}%</span><span>Hujan ${s.tp} mm</span><span>Awan ${s.tcc}%</span></span>
       <span class="more">Detail fuzzy</span>
     </button>
     <div class="det" id="det-${i}" hidden><div class="mu">Derajat keanggotaan: ${esc(mu)}</div>
       <div>Skor Mamdani (centroid): <b>${s.skor}</b></div>
-      <div>Aturan aktif (6 teratas):</div>${rules}</div></div>`;
+      <div>Aturan aktif:</div>${rules}</div></div>`;
 }
 
 function bestHTML(best, jendela) {
@@ -46,10 +46,10 @@ function bestHTML(best, jendela) {
   return `<h2 id="best-h">Waktu jemur terbaik (${jw})</h2>
     <div class="when">${esc(fmtTime(best.local))}</div>
     <span class="badge ${cls(best.label)}">${esc(best.label)} · skor ${best.skor}</span>
-    <p class="muted">${esc(best.desc)}, ${best.t}°C, kelembapan ${best.hu}%, hujan ${best.tp} mm, awan ${best.tcc}%, angin ${best.ws} km/jam</p>`;
+    <p class="muted">${esc(best.desc)}, kelembapan ${best.hu}%, hujan ${best.tp} mm, awan ${best.tcc}%</p>`;
 }
 
-function estimasiHTML(e, nama) {
+function estimasiHTML(e) {
   const tgl = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}`;
   const hasil = {
     selesai: `Diperkirakan kering pada <b>${esc(tgl(e.selesai || ""))}</b>.`,
@@ -58,8 +58,8 @@ function estimasiHTML(e, nama) {
   }[e.status];
   const rows = e.per_hari.map((h) => `<div class="vals"><span>${esc(tgl(h.tanggal))}</span>
     <span>setara ${h.setara} hari tipikal</span><span>kumulatif ${h.kumulatif} dari ${e.target_hari} hari</span></div>`).join("");
-  return `<h2 id="est-h">Estimasi lama penjemuran ${esc(nama)}</h2>
-    <p>Pada cuaca tipikal, ${esc(nama.toLowerCase())} kering dalam sekitar ${e.target_hari} hari sampai kadar air ${esc(e.ka_target)}.
+  return `<h2 id="est-h">Estimasi lama penjemuran gabah</h2>
+    <p>Pada cuaca tipikal, gabah kering dalam sekitar ${e.target_hari} hari sampai kadar air ${esc(e.ka_target)}.
       Prakiraan 3 hari setara <b>${e.tercapai} hari tipikal</b> (${e.persen}%). ${hasil}</p>
     ${bar(e.persen, e.status === "tunda" ? "var(--bad)" : barColor(e.persen))}
     <div class="days">${rows}</div>`;
@@ -85,7 +85,7 @@ async function loadForecast() {
   if (!validAdm4()) { $("adm4").focus(); return; }
   const id = ++reqId;
   const adm4 = $("adm4").value.trim();
-  const q = `adm4=${encodeURIComponent(adm4)}&komoditas=${$("kom").value}`;
+  const q = `adm4=${encodeURIComponent(adm4)}`;
   $("status").className = "status";
   $("status").textContent = "Memuat prakiraan cuaca dan menghitung skor fuzzy…";
   $("go").disabled = true;
@@ -95,7 +95,7 @@ async function loadForecast() {
     const best = d.slots.find((s) => s.local === d.best);
     $("status").innerHTML = `${esc(d.lokasi)} · <span class="src">${SUMBER[d.source]}</span>`;
     $("best").innerHTML = bestHTML(best, d.jendela);
-    $("estimasi").innerHTML = estimasiHTML(d.estimasi, d.profil.nama);
+    $("estimasi").innerHTML = estimasiHTML(d.estimasi);
     $("slots").innerHTML = d.slots.map((s, i) => slotHTML(s, i, d.best)).join("");
     $("hasil").hidden = false;
   } catch (e) {
@@ -137,7 +137,6 @@ async function loadWilayah() {
 }
 
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); loadForecast(); });
-$("kom").addEventListener("change", loadForecast);
 $("kec").addEventListener("change", () => { isiDesa(null); loadForecast(); });
 $("desa").addEventListener("change", () => { $("adm4").value = $("desa").value; loadForecast(); });
 $("slots").addEventListener("click", (ev) => {

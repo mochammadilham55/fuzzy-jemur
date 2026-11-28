@@ -3,27 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuzzy Jemur: waktu jemur hasil panen di Jember</title>
+<title>Fuzzy Jemur: waktu jemur gabah di Jember</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header class="site">
   <h1>Fuzzy Jemur</h1>
-  <p>Kapan sebaiknya menjemur gabah, kopi, kakao, atau tembakau, dihitung dengan logika fuzzy dari prakiraan cuaca BMKG.</p>
+  <p>Kapan sebaiknya menjemur gabah, dihitung dengan logika fuzzy dari prakiraan cuaca BMKG.</p>
 </header>
 
 <main>
   <form id="form" class="card" novalidate>
-    <div class="row">
-      <label>Komoditas
-        <select id="kom">
-          <option value="gabah">Gabah</option>
-          <option value="kopi">Kopi</option>
-          <option value="kakao">Kakao</option>
-          <option value="tembakau">Tembakau</option>
-        </select>
-      </label>
-    </div>
     <div class="row">
       <label>Kecamatan
         <select id="kec"></select>

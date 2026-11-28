@@ -1,0 +1,76 @@
+# Basis Aturan Fuzzy Penjemuran Gabah
+
+Dokumen ini mencatat variabel, himpunan fuzzy, dan 7 aturan yang dipakai `fuzzy.py`, beserta rujukan ilmiahnya.
+
+## Variabel masukan
+
+Ketiga variabel diambil dari prakiraan cuaca BMKG per 3 jam.
+
+| Variabel | Kode BMKG | Himpunan (a; b; c; d) | Dasar pemilihan |
+|---|---|---|---|
+| Curah hujan (mm) | `tp` | Tidak (0; 0; 0,6; 1,2), Hujan (0,8; 1,5; 50; 50) | Saat hujan, gabah harus ditutup dan penjemuran dihentikan [1] |
+| Kelembapan (%) | `hu` | Kering (0; 0; 55; 68), Sedang (60; 72; 72; 85), Lembap (78; 90; 100; 100) | Kelembapan udara menentukan kadar air akhir yang bisa dicapai gabah [2] |
+| Tutupan awan (%) | `tcc` | Cerah (0; 0; 20; 45), Berawan (30; 60; 60; 88), Mendung (80; 92; 100; 100) | Pengganti data radiasi matahari, yang tidak tersedia dari BMKG [3][4] |
+
+Suhu dan kecepatan angin tidak dipakai:
+- **Suhu:** saat matahari sangat terik, panduan Kementan hanya menyarankan menebalkan tumpukan gabah menjadi 6–10 cm, bukan berhenti menjemur [1]. Suhu udara siang hari juga naik-turun bersama cerah atau tidaknya langit, yang sudah diwakili oleh tutupan awan.
+- **Angin:** bukti bahwa aliran udara mempercepat pengeringan gabah yang ditemukan hanya berasal dari pengering mekanis dengan blower, bukan dari penjemuran terbuka.
+
+## Variabel keluaran
+
+| Himpunan | Parameter (a; b; c; d) | Skor bila aktif penuh |
+|---|---|---|
+| Rendah | (0; 0; 20; 40) | 15,5 |
+| Sedang | (30; 50; 50; 70) | 50 |
+| Tinggi | (60; 80; 100; 100) | 84,5 |
+
+Label: skor < 40 = Tidak Layak, 40–64,9 = Cukup, ≥ 65 = Layak.
+
+## Aturan
+
+| No | JIKA | MAKA | Rujukan |
+|---|---|---|---|
+| R1 | Curah Hujan Hujan | Rendah | [1] |
+| R2 | Kelembapan Lembap | Rendah | [2] |
+| R3 | Curah Hujan Tidak DAN Kelembapan Kering DAN Tutupan Awan Cerah | Tinggi | [3][4] |
+| R4 | Curah Hujan Tidak DAN Kelembapan Sedang DAN Tutupan Awan Cerah | Tinggi | [2][3] |
+| R5 | Curah Hujan Tidak DAN Kelembapan Kering DAN Tutupan Awan Berawan | Sedang | [3] |
+| R6 | Curah Hujan Tidak DAN Kelembapan Sedang DAN Tutupan Awan Berawan | Sedang | [3] |
+| R7 | Curah Hujan Tidak DAN Tutupan Awan Mendung | Rendah | [1][3] |
+
+Alasan tiap aturan:
+- **R1:** gabah yang kehujanan harus ditutup plastik atau terpal, dan penjemuran baru dilanjutkan saat cuaca cerah [1]. Karena hujan menghentikan penjemuran, kondisi cuaca lain tidak perlu diperiksa.
+- **R2:** model Oswin dari Mousa dkk. [2] pada suhu 30 °C memberi kadar air keseimbangan gabah sekitar 14% basis basah pada kelembapan sekitar 80%. Di atas kelembapan itu, gabah tidak bisa turun sampai batas aman 14%, berapa pun lama dijemur. Angka 80% adalah hasil perhitungan dari persamaan di jurnal tersebut, bukan angka yang ditulis langsung oleh penulisnya.
+- **R3 dan R4:** tidak hujan dan langit cerah berarti radiasi matahari penuh. Semakin terik sinar matahari, semakin cepat gabah kering [4]. Pada kelembapan Sedang (sekitar 60–85%), kadar air keseimbangan gabah masih di bawah 14% [2], jadi gabah tetap bisa kering.
+- **R5 dan R6:** awan mengurangi radiasi matahari. Penjemuran gabah di IRRI menerima sekitar 4–5 kWh/m² per hari pada musim kemarau, tetapi hanya sekitar 3 kWh/m² per hari pada musim hujan, terutama karena awan [3].
+- **R7:** saat mendung, radiasi matahari sangat kecil, dan panduan Kementan menunggu cuaca cerah [1].
+
+Kelengkapan: kombinasi lengkap ketiga variabel ada 2 × 3 × 3 = 18. Ketujuh aturan sudah mencakup semuanya, karena R1 berlaku untuk semua kondisi hujan dan R2 untuk semua kondisi lembap. Pengujian pada kisi nilai hujan 0–5,8 mm (langkah 0,2) serta kelembapan dan tutupan awan 0–100% (langkah 2) menunjukkan setiap titik menyalakan minimal satu aturan.
+
+## Metode inferensi
+
+- **Fuzzifikasi:** fungsi keanggotaan trapesium.
+- **Operator DAN:** min. Kekuatan aturan (α) = derajat terkecil dari semua syaratnya.
+- **Implikasi:** min. Kurva himpunan keluaran dipotong setinggi α.
+- **Agregasi:** max. Bila beberapa aturan menuju himpunan yang sama, dipakai α terbesar.
+- **Defuzzifikasi:** centroid pada titik 0; 0,1; …; 100.
+
+## Estimasi lama jemur
+
+Target lama jemur gabah 3,5 hari sampai kadar air 14% (SNI 6128:2015) berasal dari Sihombing dkk. (2024): penjemuran "biasanya 3-4 hari".
+
+Konversi skor ke hari tipikal adalah asumsi model, bukan dari jurnal:
+- Skor 50 dihitung 1 hari tipikal, skor 15,5 dihitung 0, dan skor 84,5 sekitar 2 hari.
+- Bila rata-rata 3 hari prakiraan di bawah 0,5 hari tipikal per hari, aplikasi menyarankan menunda penjemuran.
+
+## Rujukan
+
+1. Pusat Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. (2024, 21 Maret). *Info Teknologi: Pascapanen Padi: Teknologi Pengeringan dan Penyimpanan*. Disarikan dari *Inovasi Budi Daya Padi* (2017). https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-pascapanen-padi-teknologi-pengeringan-dan-penyimpanan
+2. Mousa, W., Ghazali, F. M., Jinap, S., Ghazali, H. M., & Radu, S. (2014). Sorption isotherms and isosteric heats of sorption of Malaysian paddy. *Journal of Food Science and Technology*, 51(10), 2656–2663. https://doi.org/10.1007/s13197-012-0799-4
+3. Salvatierra-Rojas, A., Torres-Toledo, V., & Müller, J. (2020). Influence of surface reflection (albedo) in simulating the sun drying of paddy rice. *Applied Sciences*, 10(15), 5092. https://www.mdpi.com/2076-3417/10/15/5092
+4. Uji kinerja penjemuran gabah pada para-para mekanis. *Jurnal Teknik Pertanian Lampung*, 3(1), 91–102. https://jurnal.fp.unila.ac.id/index.php/JTP/article/download/411/388 *(penulis dan tahun belum diperiksa dari PDF aslinya)*
+5. Sihombing, R., Basri, H., & Fatmawati, A. (2024). Perhitungan dan analisa konstruksi pada alat pengering gabah berkapasitas 70 kg/proses dengan menggunakan kompor gas dan sel surya sebagai sumber panas. *MeKanik: Jurnal Ilmiah Bidang Teknik Mesin*, 17(1), 28–35.
+
+Catatan:
+- Rujukan [2] terbit lebih dari 5 tahun lalu, tetapi yang dipakai adalah sifat fisik gabah (isoterm sorpsi), yang tidak berubah.
+- Rujukan [3] dan [4] dibaca dari ringkasan hasil pencarian karena situsnya menolak akses otomatis. Sebelum dikutip di laporan, periksa kalimat dan nomor halamannya di PDF aslinya.

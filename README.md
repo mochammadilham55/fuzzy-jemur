@@ -1,9 +1,9 @@
 # Fuzzy Jemur – Penentuan Waktu Penjemuran Hasil Panen
 
-Web sederhana berbasis **Fuzzy Logic Mamdani** untuk menentukan waktu terbaik menjemur
-**gabah, kopi, kakao, dan tembakau** dari prakiraan cuaca BMKG (suhu, kelembapan, curah hujan,
-tutupan awan, angin). Keluaran: skor kelayakan jemur 0–100 beserta jam jemur terbaik.
-Tiap slot dapat diketuk untuk melihat derajat keanggotaan dan aturan fuzzy yang aktif.
+Web sederhana berbasis **Fuzzy Logic Mamdani** untuk menentukan waktu terbaik menjemur **gabah**
+dari prakiraan cuaca BMKG (curah hujan, kelembapan, tutupan awan). Keluaran: skor kelayakan jemur
+0–100 beserta jam jemur terbaik. Tiap slot dapat diketuk untuk melihat derajat keanggotaan dan aturan
+fuzzy yang aktif.
 
 ## Jalankan lokal
 ```bash
@@ -13,26 +13,23 @@ python app.py        # buka http://localhost:5000
 Jika API BMKG tidak terjangkau, aplikasi memakai cache terakhir lalu `data/sample.json`.
 
 ## Struktur
-- `fuzzy.py`  – fungsi keanggotaan, 17 aturan, profil komoditas, inferensi Mamdani (centroid)
+- `fuzzy.py`  – fungsi keanggotaan, 7 aturan, inferensi Mamdani (centroid), estimasi lama jemur
 - `bmkg.py`   – ambil data BMKG (`/publik/prakiraan-cuaca?adm4=...`), cache, fallback
-- `app.py`    – Flask, jendela jemur 06–17, endpoint `/api/forecast` dan `/api/wilayah`
+- `app.py`    – Flask, jam jemur 06–17, endpoint `/api/forecast` dan `/api/wilayah`
 - `templates/`, `static/` – tampilan web (responsif)
+- `ATURAN.md` – variabel, himpunan fuzzy, 7 aturan, dan rujukan ilmiahnya
 
 ## Cara kerja singkat
-1. Fuzzifikasi 5 input → derajat keanggotaan (Rendah/Sedang/Tinggi dst.).
-2. Evaluasi 17 aturan (AND = min).
+1. Fuzzifikasi 3 input (curah hujan, kelembapan, tutupan awan) menjadi derajat keanggotaan.
+2. Evaluasi 7 aturan (DAN = min).
 3. Implikasi min, agregasi max, lalu defuzzifikasi centroid (Mamdani).
-4. **Profil komoditas** menggeser kurva kelembapan dan curah hujan (kakao & tembakau lebih sensitif).
-5. **Estimasi lama jemur**: lama jemur dari jurnal dibaca sebagai hari bercuaca tipikal. Skor tiap hari
-   prakiraan dikonversi ke hari tipikal (skor 50 = 1 hari, 84,5 = sekitar 2 hari, 15,5 = 0; angka ini centroid himpunan output Sedang, Tinggi, Rendah). Bila 3 hari prakiraan
-   rata-rata di bawah 0,5 hari tipikal, aplikasi menyarankan menunda penjemuran, bukan menebak lamanya.
+4. **Estimasi lama jemur**: target 3,5 hari sampai kadar air 14% (Sihombing dkk., 2024). Skor tiap hari
+   prakiraan dikonversi ke hari tipikal (skor 50 = 1 hari, 84,5 = sekitar 2 hari, 15,5 = 0). Bila 3 hari
+   prakiraan rata-rata di bawah 0,5 hari tipikal, aplikasi menyarankan menunda penjemuran.
 
-## PENTING – nilai yang perlu divalidasi
-Target lama jemur (`target_hari`) dan kadar air target diambil dari jurnal
-2023–2025; daftar sumbernya ada di laporan. Yang masih **asumsi awal**:
-geser kelembapan (`hu_shift`), skala hujan (`tp_scale`), serta konversi skor ke hari tipikal. Validasi dengan petani/pelaku
-agroindustri atau dosen pembimbing sebelum presentasi. Acuan evaluasi dari deskripsi cuaca BMKG hanyalah pembanding awal;
-untuk evaluasi final, buat acuan dari penilaian pakar/petani (kuesioner skenario).
+## Asumsi yang perlu divalidasi
+Konversi skor ke hari tipikal dan ambang tunda 0,5 adalah asumsi model, bukan dari jurnal. Dasar setiap
+aturan tercatat di `ATURAN.md`.
 
 ## Deploy (Render.com, gratis)
 1. Upload folder ini ke repo GitHub.

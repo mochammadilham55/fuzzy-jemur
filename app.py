@@ -8,27 +8,22 @@ import fuzzy
 
 app = Flask(__name__)
 
-JEMUR_START, JEMUR_END = 6, 17
-TAMPIL_START, TAMPIL_END = 6, 17
+JAM_MULAI = 6
+JAM_SELESAI = 17
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(BASE, "data", "wilayah-jember.json"), encoding="utf-8") as _f:
-    WILAYAH = json.load(_f)
-
-
-def get_kom():
-    k = request.args.get("komoditas", fuzzy.DEFAULT_KOM)
-    return k if k in fuzzy.PROFIL else fuzzy.DEFAULT_KOM
+FOLDER = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(FOLDER, "data", "wilayah-jember.json"), encoding="utf-8") as f:
+    WILAYAH = json.load(f)
 
 
-def build_slots(adm4, kom):
+def hitung_semua_slot(adm4):
     data = bmkg.get_forecast(adm4)
     slots = []
-    for s in data["slots"]:
-        if not TAMPIL_START <= s["hour"] <= TAMPIL_END:
-            continue
-        r = fuzzy.infer(s["t"], s["hu"], s["tp"], s["tcc"], s["ws"], kom)
-        slots.append({**s, **r, "is_jemur": JEMUR_START <= s["hour"] <= JEMUR_END})
+    for slot in data["slots"]:
+        if JAM_MULAI <= slot["hour"] <= JAM_SELESAI:
+            hasil = fuzzy.hitung(slot["tp"], slot["hu"], slot["tcc"])
+            slot.update(hasil)
+            slots.append(slot)
     return data, slots
 
 
@@ -44,22 +39,27 @@ def wilayah():
 
 @app.get("/api/forecast")
 def forecast():
-    adm4 = request.args.get("adm4", bmkg.DEFAULT_ADM4).strip() or bmkg.DEFAULT_ADM4
+    adm4 = request.args.get("adm4", "").strip() or bmkg.DEFAULT_ADM4
     if not bmkg.valid_adm4(adm4):
         return jsonify({"error": "Kode adm4 tidak valid. Format: 35.09.21.1002"}), 400
-    kom = get_kom()
+
     try:
-        data, slots = build_slots(adm4, kom)
+        data, slots = hitung_semua_slot(adm4)
     except RuntimeError as e:
         return jsonify({"error": str(e)}), 503
     if not slots:
-        return jsonify({"error": "Tidak ada slot cuaca pada jendela jemur"}), 503
-    window = [s for s in slots if s["is_jemur"]]
-    best = max(window or slots, key=lambda s: s["skor"])
-    return jsonify({"lokasi": data["lokasi"], "source": data["source"], "note": data.get("note"),
-                    "komoditas": kom, "profil": fuzzy.PROFIL[kom], "best": best["local"],
-                    "jendela": [JEMUR_START, JEMUR_END], "estimasi": fuzzy.estimasi_kering(window or slots, kom),
-                    "slots": slots})
+        return jsonify({"error": "Tidak ada slot cuaca pada jam jemur"}), 503
+
+    terbaik = max(slots, key=lambda slot: slot["skor"])
+    return jsonify({
+        "lokasi": data["lokasi"],
+        "source": data["source"],
+        "note": data.get("note"),
+        "best": terbaik["local"],
+        "jendela": [JAM_MULAI, JAM_SELESAI],
+        "estimasi": fuzzy.estimasi_kering(slots),
+        "slots": slots,
+    })
 
 
 if __name__ == "__main__":
