@@ -12,13 +12,13 @@ DOKUMEN = os.path.join(AKAR, "FAKTA_ASUMSI.md")
 DATA_UJI = os.path.join(AKAR, "laporan", "data-uji")
 
 TINJAUAN = {
-    "Curah hujan Tidak": ("(0; 0; 0,6; 1,2)", "Asumsi", "Sumber hanya mendukung angka 1 mm per hari [4], bukan per tiga jam"),
-    "Curah hujan Hujan": ("(0,8; 1,5; 50; 50)", "Asumsi", "Sama seperti himpunan Tidak"),
+    "Curah hujan Tidak": ("(0; 0; 0,6; 1,2)", "Asumsi", "Sekitar 1 mm dari BMKG (per hari [4], per jam [7]), bukan per tiga jam; 0,6 dan 1,2 asumsi"),
+    "Curah hujan Hujan": ("(0,8; 1,5; 50; 50)", "Asumsi", "Sama seperti himpunan Tidak; 0,8 dan 1,5 asumsi"),
     "Kelembapan Kering": ("(0; 0; 55; 68)", "Asumsi", "Tidak ada sumber"),
     "Kelembapan Sedang": ("(60; 72; 72; 85)", "Asumsi", "Tidak ada sumber"),
-    "Kelembapan Lembap": ("(78; 90; 100; 100)", "Asumsi", "Hanya titik sekitar 80% yang dihitung dari model Mousa [2]"),
-    "Awan Cerah": ("(0; 0; 20; 45)", "Asumsi", "Tidak ada sumber untuk batas 20% dan 45%"),
-    "Awan Berawan": ("(30; 60; 100; 100)", "Asumsi", "Batas 60% mengikuti kategori BMKG [7]; menyamakan awan 60% dan 100% adalah asumsi dan dilemahkan oleh [8]"),
+    "Kelembapan Lembap": ("(78; 90; 100; 100)", "Asumsi", "Hanya titik sekitar 80% yang dihitung dari model Mousa [2] pada 30 °C; 78 dan 90 asumsi"),
+    "Awan Cerah": ("(0; 0; 20; 45)", "Asumsi", "Tidak ada sumber untuk batas 20% dan 45%; BMKG memakai Cerah < 10% [7]"),
+    "Awan Berawan": ("(30; 60; 100; 100)", "Asumsi", "Batas 60% mengikuti kategori BMKG [7]; 30 asumsi; menyamakan awan 60% dan 100% adalah asumsi dan dilemahkan oleh [8]"),
     "Keluaran Rendah": ("(0; 0; 20; 40)", "Asumsi", "Tidak ada sumber"),
     "Keluaran Sedang": ("(30; 50; 50; 70)", "Asumsi", "Tidak ada sumber"),
     "Keluaran Tinggi": ("(60; 80; 100; 100)", "Asumsi", "Tidak ada sumber"),
