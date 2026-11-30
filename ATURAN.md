@@ -1,6 +1,6 @@
 # Basis Aturan Fuzzy Penjemuran Gabah
 
-Dokumen ini mencatat variabel, himpunan fuzzy, dan 7 aturan yang dipakai `fuzzy.py`, beserta rujukan ilmiahnya.
+Dokumen ini mencatat variabel, himpunan fuzzy, dan 6 aturan yang dipakai `fuzzy.py`, beserta rujukan ilmiahnya.
 
 ## Variabel masukan
 
@@ -10,11 +10,13 @@ Ketiga variabel diambil dari prakiraan cuaca BMKG per 3 jam.
 |---|---|---|---|
 | Curah hujan (mm) | `tp` | Tidak (0; 0; 0,6; 1,2), Hujan (0,8; 1,5; 50; 50) | Saat hujan, gabah harus ditutup dan penjemuran dihentikan [1] |
 | Kelembapan (%) | `hu` | Kering (0; 0; 55; 68), Sedang (60; 72; 72; 85), Lembap (78; 90; 100; 100) | Kelembapan udara menentukan kadar air akhir yang bisa dicapai gabah [2] |
-| Tutupan awan (%) | `tcc` | Cerah (0; 0; 20; 45), Berawan (30; 60; 60; 88), Mendung (80; 92; 100; 100) | Pengganti data radiasi matahari, yang tidak tersedia dari BMKG [3][4] |
+| Tutupan awan (%) | `tcc` | Cerah (0; 0; 20; 45), Berawan (30; 60; 100; 100) | Pengganti data radiasi matahari, yang tidak tersedia dari BMKG [3][4] |
 
 Suhu dan kecepatan angin tidak dipakai:
 - **Suhu:** saat matahari sangat terik, panduan Kementan hanya menyarankan menebalkan tumpukan gabah menjadi 6–10 cm, bukan berhenti menjemur [1]. Suhu udara siang hari juga naik-turun bersama cerah atau tidaknya langit, yang sudah diwakili oleh tutupan awan.
 - **Angin:** bukti bahwa aliran udara mempercepat pengeringan gabah yang ditemukan hanya berasal dari pengering mekanis dengan blower, bukan dari penjemuran terbuka.
+
+Mengapa tutupan awan hanya dua himpunan: versi sebelumnya memakai himpunan ketiga, Mendung (80; 92; 100; 100), dengan aturan "JIKA Curah Hujan Tidak DAN Tutupan Awan Mendung MAKA Rendah". Pada 75 slot data uji (23 dan 28 November 2026), 22 slot bertutupan awan ≥ 90%, dan 35 slot tanpa hujan bernilai Tidak Layak. Setelah Mendung digabung, jumlahnya menjadi 23. Rujukan [3] hanya membedakan radiasi saat cerah dan saat berawan, dan pada keadaan berawan radiasi masih sekitar 3 kWh/m² per hari. Karena tidak ada rujukan yang mendukung bahwa awan tebal menghentikan pengeringan, Mendung digabung ke Berawan.
 
 ## Variabel keluaran
 
@@ -36,16 +38,14 @@ Label: skor < 40 = Tidak Layak, 40–64,9 = Cukup, ≥ 65 = Layak.
 | R4 | Curah Hujan Tidak DAN Kelembapan Sedang DAN Tutupan Awan Cerah | Tinggi | [2][3] |
 | R5 | Curah Hujan Tidak DAN Kelembapan Kering DAN Tutupan Awan Berawan | Sedang | [3] |
 | R6 | Curah Hujan Tidak DAN Kelembapan Sedang DAN Tutupan Awan Berawan | Sedang | [3] |
-| R7 | Curah Hujan Tidak DAN Tutupan Awan Mendung | Rendah | [1][3] |
 
 Alasan tiap aturan:
 - **R1:** gabah yang kehujanan harus ditutup plastik atau terpal, dan penjemuran baru dilanjutkan saat cuaca cerah [1]. Karena hujan menghentikan penjemuran, kondisi cuaca lain tidak perlu diperiksa.
 - **R2:** model Oswin dari Mousa dkk. [2] pada suhu 30 °C memberi kadar air keseimbangan gabah sekitar 14% basis basah pada kelembapan sekitar 80%. Di atas kelembapan itu, gabah tidak bisa turun sampai batas aman 14%, berapa pun lama dijemur. Angka 80% adalah hasil perhitungan dari persamaan di jurnal tersebut, bukan angka yang ditulis langsung oleh penulisnya.
 - **R3 dan R4:** tidak hujan dan langit cerah berarti radiasi matahari penuh. Semakin terik sinar matahari, semakin cepat gabah kering [4]. Pada kelembapan Sedang (sekitar 60–85%), kadar air keseimbangan gabah masih di bawah 14% [2], jadi gabah tetap bisa kering.
-- **R5 dan R6:** awan mengurangi radiasi matahari. Penjemuran gabah di IRRI menerima sekitar 4–5 kWh/m² per hari pada musim kemarau, tetapi hanya sekitar 3 kWh/m² per hari pada musim hujan, terutama karena awan [3].
-- **R7:** saat mendung, radiasi matahari sangat kecil, dan panduan Kementan menunggu cuaca cerah [1].
+- **R5 dan R6:** awan mengurangi radiasi matahari, tetapi tidak menghentikan pengeringan. Penjemuran gabah di IRRI menerima sekitar 4–5 kWh/m² per hari pada musim kemarau dan masih sekitar 3 kWh/m² per hari pada musim hujan, ketika langit lebih banyak tertutup awan [3]. Jadi gabah tetap kering saat berawan, hanya lebih lambat, sehingga kelayakannya Sedang.
 
-Kelengkapan: kombinasi lengkap ketiga variabel ada 2 × 3 × 3 = 18. Ketujuh aturan sudah mencakup semuanya, karena R1 berlaku untuk semua kondisi hujan dan R2 untuk semua kondisi lembap. Pengujian pada kisi nilai hujan 0–5,8 mm (langkah 0,2) serta kelembapan dan tutupan awan 0–100% (langkah 2) menunjukkan setiap titik menyalakan minimal satu aturan.
+Kelengkapan: kombinasi lengkap ketiga variabel ada 2 × 3 × 2 = 12. Keenam aturan sudah mencakup semuanya, karena R1 berlaku untuk semua kondisi hujan dan R2 untuk semua kondisi lembap. Pengujian pada kisi nilai hujan 0–5,8 mm (langkah 0,2) serta kelembapan dan tutupan awan 0–100% (langkah 2) menunjukkan setiap titik menyalakan minimal satu aturan.
 
 ## Metode inferensi
 
@@ -63,6 +63,8 @@ Konversi skor ke hari tipikal adalah asumsi model, bukan dari jurnal:
 - Skor 50 dihitung 1 hari tipikal, skor 15,5 dihitung 0, dan skor 84,5 sekitar 2 hari.
 - Bila rata-rata 3 hari prakiraan di bawah 0,5 hari tipikal per hari, aplikasi menyarankan menunda penjemuran.
 
+Slot yang dihitung hanya pukul 08.00–17.00. Jam mulai 08.00 mengikuti praktik penjemuran gabah benih di Banyuwangi (08.00–13.00) [6]. Jam selesai 17.00 adalah asumsi model.
+
 ## Rujukan
 
 1. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. (2024, 21 Maret). *Info Teknologi: Pascapanen Padi: Teknologi Pengeringan dan Penyimpanan*. Disarikan dari *Inovasi Budi Daya Padi* (2017). https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-pascapanen-padi-teknologi-pengeringan-dan-penyimpanan
@@ -70,6 +72,7 @@ Konversi skor ke hari tipikal adalah asumsi model, bukan dari jurnal:
 3. Salvatierra-Rojas, A., Torres-Toledo, V., & Müller, J. (2020). Influence of surface reflection (albedo) in simulating the sun drying of paddy rice. *Applied Sciences*, 10(15), 5092. https://www.mdpi.com/2076-3417/10/15/5092
 4. Uji kinerja penjemuran gabah pada para-para mekanis. *Jurnal Teknik Pertanian Lampung*, 3(1), 91–102. https://jurnal.fp.unila.ac.id/index.php/JTP/article/download/411/388 *(penulis dan tahun belum diperiksa dari PDF aslinya)*
 5. Sihombing, R., Basri, H., & Fatmawati, A. (2024). Perhitungan dan analisa konstruksi pada alat pengering gabah berkapasitas 70 kg/proses dengan menggunakan kompor gas dan sel surya sebagai sumber panas. *MeKanik: Jurnal Ilmiah Bidang Teknik Mesin*, 17(1), 28–35.
+6. Damayanti, A. G., Ulfa, R., & Setyawan, B. (2022). Proses pengeringan gabah pada industri pembenihan padi di PT. Padi Nusantara Mangir - Rogojampi. *Jurnal Teknologi Pangan dan Ilmu Pertanian*, 4(1). https://ejournal.unibabwi.ac.id/index.php/jipang/article/view/2673
 
 Catatan:
 - Rujukan [2] terbit lebih dari 5 tahun lalu, tetapi yang dipakai adalah sifat fisik gabah (isoterm sorpsi), yang tidak berubah.

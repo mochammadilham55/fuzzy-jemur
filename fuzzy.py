@@ -27,8 +27,7 @@ VARIABEL = {
         "max": 100,
         "himpunan": {
             "Cerah": (0, 0, 20, 45),
-            "Berawan": (30, 60, 60, 88),
-            "Mendung": (80, 92, 100, 100),
+            "Berawan": (30, 60, 100, 100),
         },
     },
 }
@@ -46,7 +45,6 @@ ATURAN = [
     {"no": 4, "jika": {"hujan": "Tidak", "kelembapan": "Sedang", "awan": "Cerah"}, "maka": "Tinggi"},
     {"no": 5, "jika": {"hujan": "Tidak", "kelembapan": "Kering", "awan": "Berawan"}, "maka": "Sedang"},
     {"no": 6, "jika": {"hujan": "Tidak", "kelembapan": "Sedang", "awan": "Berawan"}, "maka": "Sedang"},
-    {"no": 7, "jika": {"hujan": "Tidak", "awan": "Mendung"}, "maka": "Rendah"},
 ]
 
 TARGET_HARI = 3.5

@@ -8,7 +8,7 @@ import fuzzy
 
 app = Flask(__name__)
 
-JAM_MULAI = 6
+JAM_MULAI = 8
 JAM_SELESAI = 17
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))

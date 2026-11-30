@@ -13,15 +13,15 @@ python app.py        # buka http://localhost:5000
 Jika API BMKG tidak terjangkau, aplikasi memakai cache terakhir lalu `data/sample.json`.
 
 ## Struktur
-- `fuzzy.py`  – fungsi keanggotaan, 7 aturan, inferensi Mamdani (centroid), estimasi lama jemur
+- `fuzzy.py`  – fungsi keanggotaan, 6 aturan, inferensi Mamdani (centroid), estimasi lama jemur
 - `bmkg.py`   – ambil data BMKG (`/publik/prakiraan-cuaca?adm4=...`), cache, fallback
 - `app.py`    – Flask, jam jemur 06–17, endpoint `/api/forecast` dan `/api/wilayah`
 - `templates/`, `static/` – tampilan web (responsif)
-- `ATURAN.md` – variabel, himpunan fuzzy, 7 aturan, dan rujukan ilmiahnya
+- `ATURAN.md` – variabel, himpunan fuzzy, 6 aturan, dan rujukan ilmiahnya
 
 ## Cara kerja singkat
 1. Fuzzifikasi 3 input (curah hujan, kelembapan, tutupan awan) menjadi derajat keanggotaan.
-2. Evaluasi 7 aturan (DAN = min).
+2. Evaluasi 6 aturan (DAN = min).
 3. Implikasi min, agregasi max, lalu defuzzifikasi centroid (Mamdani).
 4. **Estimasi lama jemur**: target 3,5 hari sampai kadar air 14% (Sihombing dkk., 2024). Skor tiap hari
    prakiraan dikonversi ke hari tipikal (skor 50 = 1 hari, 84,5 = sekitar 2 hari, 15,5 = 0). Bila 3 hari
