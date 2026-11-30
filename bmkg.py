@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import tempfile
 import time
 
 import requests
@@ -59,7 +60,7 @@ def get_forecast(adm4):
         if now - ts < ttl:
             return cached
 
-    cache_dir = os.path.join(BASE, "data", "cache")
+    cache_dir = os.path.join(tempfile.gettempdir() if os.environ.get("VERCEL") else BASE, "data", "cache")
     cache_file = os.path.join(cache_dir, f"{adm4}.json")
     try:
         r = requests.get(API, params={"adm4": adm4}, timeout=8)
@@ -69,9 +70,12 @@ def get_forecast(adm4):
         if not result["slots"]:
             raise ValueError("data kosong")
         result["source"] = "live"
-        os.makedirs(cache_dir, exist_ok=True)
-        with open(cache_file, "w", encoding="utf-8") as f:
-            json.dump(raw, f)
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            with open(cache_file, "w", encoding="utf-8") as f:
+                json.dump(raw, f)
+        except OSError:
+            pass
         _remember(adm4, now, result, TTL)
         return result
     except Exception as e:
