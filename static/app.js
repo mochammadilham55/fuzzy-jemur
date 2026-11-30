@@ -49,20 +49,48 @@ function bestHTML(best, jendela) {
     <p class="muted">${esc(best.desc)}, kelembapan ${best.hu}%, hujan ${best.tp} mm, awan ${best.tcc}%</p>`;
 }
 
+function namaHari(t) {
+  const d = new Date(t + "T00:00");
+  return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function lamaHari(n) {
+  const x = Math.max(0.5, Math.round(n * 2) / 2);
+  const utuh = Math.floor(x);
+  const kata = ["", "satu", "dua", "tiga", "empat"][utuh] || utuh;
+  if (utuh === 0) return "setengah hari";
+  return x > utuh ? `${kata} setengah hari` : `${kata} hari`;
+}
+
 function estimasiHTML(e) {
-  const tgl = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}`;
+  const n = e.per_hari.length;
+  const awal = namaHari(e.per_hari[0].tanggal);
+  const akhir = namaHari(e.selesai || e.per_hari[n - 1].tanggal);
+  const batas = e.status === "selesai" ? 100 : 99;
+  const persen = (x) => Math.min(Math.floor((x / e.target_hari) * 100), batas);
+  const total = persen(e.per_hari[n - 1].kumulatif);
   const hasil = {
-    selesai: `Diperkirakan kering pada <b>${esc(tgl(e.selesai || ""))}</b>.`,
-    lanjut: `Belum kering dalam 3 hari prakiraan. Sisa sekitar <b>${e.sisa_hari} hari lagi</b> bila cuaca sesudahnya normal.`,
-    tunda: `<b>Cuaca 3 hari ke depan buruk untuk menjemur.</b> Tunda penjemuran sampai cuaca membaik, atau gunakan pengering buatan.`,
+    selesai: `<b>Gabah diperkirakan kering hari ${esc(namaHari(e.selesai || awal))}.</b>`,
+    lanjut: `<b>Sampai ${esc(akhir)}, gabah diperkirakan belum kering.</b>
+      Masih perlu dijemur sekitar <b>${esc(lamaHari(e.sisa_hari))} lagi</b> kalau cuacanya biasa.`,
+    tunda: `<b>Sebaiknya jangan menjemur dulu.</b> Cuaca ${n === 1 ? "hari itu" : `${n} hari ke depan`} kurang baik.
+      Tunggu cuaca membaik, atau pakai mesin pengering.`,
   }[e.status];
-  const rows = e.per_hari.map((h) => `<div class="vals"><span>${esc(tgl(h.tanggal))}</span>
-    <span>setara ${h.setara} hari tipikal</span><span>kumulatif ${h.kumulatif} dari ${e.target_hari} hari</span></div>`).join("");
-  return `<h2 id="est-h">Estimasi lama penjemuran gabah</h2>
-    <p>Pada cuaca tipikal, gabah kering dalam sekitar ${e.target_hari} hari sampai kadar air ${esc(e.ka_target)}.
-      Prakiraan 3 hari setara <b>${e.tercapai} hari tipikal</b> (${e.persen}%). ${hasil}</p>
+  let lalu = 0;
+  const rows = e.per_hari.map((h) => {
+    const kini = persen(h.kumulatif);
+    const teks = kini > lalu ? `Kemajuan jemur naik dari ${lalu}% ke ${kini}%`
+      : lalu >= 100 ? "Target jemur sudah tercapai" : `Hampir tidak ada kemajuan, tetap ${kini}%`;
+    lalu = kini;
+    return `<li><b>${esc(namaHari(h.tanggal))}</b><span>${teks}</span></li>`;
+  }).join("");
+  return `<h2 id="est-h">Perkiraan lama menjemur gabah</h2>
+    <p class="inti">${hasil}</p>
+    <p>Kalau mulai dijemur ${esc(awal)}, kemajuan jemurnya <b>${total}%</b> sampai ${esc(akhir)}.</p>
     ${bar(e.persen, e.status === "tunda" ? "var(--bad)" : barColor(e.persen))}
-    <div class="days">${rows}</div>`;
+    <ul class="days">${rows}</ul>
+    <p class="muted">100% berarti lama jemur sudah cukup, yaitu sekitar ${esc(lamaHari(e.target_hari))} saat cuaca biasa.
+      Angka ini bukan kadar air. Sebelum gabah disimpan, pastikan kadar airnya paling tinggi ${esc(e.ka_target.split(" ")[0])}.</p>`;
 }
 
 function showError(msg) {

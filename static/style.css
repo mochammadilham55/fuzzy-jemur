@@ -42,8 +42,10 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .bar{display:block;height:10px;border-radius:5px;background:var(--track);margin:8px 0 6px;overflow:hidden}
 .bar i{display:block;height:100%}
 .vals{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 14px}
-.days{margin-top:8px}
-.days .vals{padding:6px 0;border-top:1px solid var(--bd)}
+.inti{font-size:18px}
+.days{list-style:none;margin:8px 0;padding:0}
+.days li{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 0;border-top:1px solid var(--bd);font-size:16px}
+.days b{min-width:180px}
 
 .slot{border:1px solid var(--bd);border-radius:8px;margin-bottom:8px}
 .slot-head{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;cursor:pointer;border-radius:8px}
