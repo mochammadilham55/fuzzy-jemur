@@ -133,40 +133,44 @@ async function loadForecast() {
   }
 }
 
-function isiDesa(pilih) {
+function isiDesa() {
   const kec = WILAYAH.find((k) => k.kode === $("kec").value);
-  const desa = kec ? kec.desa : [];
-  $("desa").innerHTML = desa.map((d) => `<option value="${esc(d.kode)}">${esc(d.nama)}</option>`).join("");
-  if (pilih && desa.some((d) => d.kode === pilih)) {
-    $("desa").value = pilih;
-  } else if (desa.length) {
-    $("desa").value = desa[0].kode;
-    $("adm4").value = desa[0].kode;
-  }
+  $("desa").disabled = !kec;
+  $("desa").innerHTML = kec
+    ? '<option value="">Pilih kelurahan</option>' + kec.desa.map((d) => `<option value="${esc(d.kode)}">${esc(d.nama)}</option>`).join("")
+    : '<option value="">Pilih kecamatan dulu</option>';
 }
 
 async function loadWilayah() {
   try {
     WILAYAH = await getJSON("/api/wilayah");
   } catch (e) {
-    $("status").textContent = "Daftar kecamatan gagal dimuat (" + e.message + "). Kode wilayah masih bisa diketik manual.";
+    $("status").textContent = "Daftar kecamatan gagal dimuat (" + e.message + "). Kode wilayah masih bisa diketik lewat \"Masukkan kode wilayah sendiri\".";
+    $("manual").open = true;
     return;
   }
-  $("kec").innerHTML = WILAYAH.map((k) => `<option value="${esc(k.kode)}">${esc(k.nama)}</option>`).join("");
-  const adm4 = $("adm4").value.trim();
-  const kec = WILAYAH.find((k) => adm4.startsWith(k.kode + "."));
-  if (kec) {
-    $("kec").value = kec.kode;
-    isiDesa(adm4);
-  } else {
-    isiDesa(null);
-    $("adm4").value = adm4;
-  }
+  $("kec").innerHTML = '<option value="">Pilih kecamatan</option>' + WILAYAH.map((k) => `<option value="${esc(k.kode)}">${esc(k.nama)}</option>`).join("");
+  isiDesa();
+  $("status").textContent = "Pilih kecamatan dan kelurahan untuk melihat perhitungan.";
 }
 
-$("form").addEventListener("submit", (ev) => { ev.preventDefault(); loadForecast(); });
-$("kec").addEventListener("change", () => { isiDesa(null); loadForecast(); });
-$("desa").addEventListener("change", () => { $("adm4").value = $("desa").value; loadForecast(); });
+function pindahKeHasil() {
+  $("perhitungan").scrollIntoView({ block: "start" });
+}
+
+$("form").addEventListener("submit", (ev) => { ev.preventDefault(); loadForecast(); pindahKeHasil(); });
+$("kec").addEventListener("change", isiDesa);
+$("desa").addEventListener("change", () => {
+  if (!$("desa").value) return;
+  $("adm4").value = $("desa").value;
+  loadForecast();
+  pindahKeHasil();
+});
+$("toggle").addEventListener("click", () => {
+  const buka = $("toggle").getAttribute("aria-expanded") !== "true";
+  $("toggle").setAttribute("aria-expanded", String(buka));
+  $("panel-isi").hidden = !buka;
+});
 $("slots").addEventListener("click", (ev) => {
   const head = ev.target.closest(".slot-head");
   if (!head) return;
@@ -176,4 +180,15 @@ $("slots").addEventListener("click", (ev) => {
   head.querySelector(".more").textContent = open ? "Tutup detail" : "Detail fuzzy";
 });
 
-(async () => { await loadWilayah(); loadForecast(); })();
+const MENU = document.querySelectorAll(".nav nav a");
+const pengamat = new IntersectionObserver((entri) => {
+  entri.filter((e) => e.isIntersecting).forEach((e) => MENU.forEach((a) => {
+    const cocok = a.getAttribute("href") === "#" + e.target.id;
+    a.classList.toggle("aktif", cocok);
+    if (cocok) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }));
+}, { rootMargin: "-45% 0px -50% 0px" });
+pengamat.observe($("beranda"));
+pengamat.observe($("perhitungan"));
+
+loadWilayah();
