@@ -1,3 +1,11 @@
+def berawan(awan):
+    return (awan / 100) ** 3.4
+
+
+def cerah(awan):
+    return 1 - berawan(awan)
+
+
 VARIABEL = {
     "hujan": {
         "nama": "Curah Hujan",
@@ -26,8 +34,8 @@ VARIABEL = {
         "min": 0,
         "max": 100,
         "himpunan": {
-            "Cerah": (0, 0, 20, 45),
-            "Berawan": (30, 60, 100, 100),
+            "Cerah": cerah,
+            "Berawan": berawan,
         },
     },
 }
@@ -43,12 +51,12 @@ ATURAN = [
     {"no": 2, "jika": {"kelembapan": "Lembap"}, "maka": "Rendah"},
     {"no": 3, "jika": {"hujan": "Tidak", "kelembapan": "Kering", "awan": "Cerah"}, "maka": "Tinggi"},
     {"no": 4, "jika": {"hujan": "Tidak", "kelembapan": "Sedang", "awan": "Cerah"}, "maka": "Tinggi"},
-    {"no": 5, "jika": {"hujan": "Tidak", "kelembapan": "Kering", "awan": "Berawan"}, "maka": "Sedang"},
-    {"no": 6, "jika": {"hujan": "Tidak", "kelembapan": "Sedang", "awan": "Berawan"}, "maka": "Sedang"},
+    {"no": 5, "jika": {"hujan": "Tidak", "kelembapan": "Kering", "awan": "Berawan"}, "maka": "Rendah"},
+    {"no": 6, "jika": {"hujan": "Tidak", "kelembapan": "Sedang", "awan": "Berawan"}, "maka": "Rendah"},
 ]
 
 TARGET_HARI = 3.5
-KADAR_AIR_TARGET = "14% (SNI 01-0224-1987)"
+KADAR_AIR_TARGET = "14% (SNI 224:2023)"
 AMBANG_TUNDA = 0.5
 
 
@@ -62,12 +70,18 @@ def trapesium(x, a, b, c, d):
     return (d - x) / (d - c)
 
 
+def keanggotaan(bentuk, x):
+    if callable(bentuk):
+        return bentuk(x)
+    return trapesium(x, *bentuk)
+
+
 def fuzzifikasi(nama_variabel, nilai):
     var = VARIABEL[nama_variabel]
     nilai = max(var["min"], min(var["max"], nilai))
     derajat = {}
-    for nama_himpunan, titik in var["himpunan"].items():
-        derajat[nama_himpunan] = round(trapesium(nilai, *titik), 3)
+    for nama_himpunan, bentuk in var["himpunan"].items():
+        derajat[nama_himpunan] = round(keanggotaan(bentuk, nilai), 3)
     return derajat
 
 

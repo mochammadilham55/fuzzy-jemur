@@ -16,9 +16,9 @@ TINJAUAN = {
     "Curah hujan Hujan": ("(0,8; 1,5; 50; 50)", "Asumsi", "Sama seperti himpunan Tidak; 0,8 dan 1,5 asumsi"),
     "Kelembapan Kering": ("(0; 0; 55; 68)", "Asumsi", "Tidak ada sumber"),
     "Kelembapan Sedang": ("(60; 72; 72; 85)", "Asumsi", "Tidak ada sumber"),
-    "Kelembapan Lembap": ("(78; 90; 100; 100)", "Asumsi", "Hanya titik sekitar 80% yang dihitung dari model Mousa [2] pada 30 °C; 78 dan 90 asumsi"),
-    "Awan Cerah": ("(0; 0; 20; 45)", "Asumsi", "Tidak ada sumber untuk batas 20% dan 45%; BMKG memakai Cerah < 10% [7]"),
-    "Awan Berawan": ("(30; 60; 100; 100)", "Asumsi", "Batas 60% mengikuti kategori BMKG [7]; 30 asumsi; menyamakan awan 60% dan 100% adalah asumsi dan dilemahkan oleh [8]"),
+    "Kelembapan Lembap": ("(78; 90; 100; 100)", "Fakta + asumsi", "Sekitar 80% dihitung dari model Mousa [2] pada 30 °C; pada 90% gabah hanya bisa kering sampai 16,7% [10]; 78 asumsi"),
+    "Awan Cerah": ("rumus; μ(50) = 0,905; μ(80) = 0,532; μ(100) = 0", "Fakta", "1 − (awan/100)^3,4, yaitu bagian radiasi yang tersisa menurut Kasten dan Czeplak [8]"),
+    "Awan Berawan": ("rumus; μ(50) = 0,095; μ(80) = 0,468; μ(100) = 1", "Fakta", "(awan/100)^3,4, yaitu bagian dari penurunan radiasi terbesar (75%) menurut Kasten dan Czeplak [8]"),
     "Keluaran Rendah": ("(0; 0; 20; 40)", "Asumsi", "Tidak ada sumber"),
     "Keluaran Sedang": ("(30; 50; 50; 70)", "Asumsi", "Tidak ada sumber"),
     "Keluaran Tinggi": ("(60; 80; 100; 100)", "Asumsi", "Tidak ada sumber"),
@@ -26,12 +26,12 @@ TINJAUAN = {
     "Aturan R2": ("kelembapan Lembap → Rendah", "Fakta + asumsi", "Fakta: makin lembap, makin tinggi kadar air keseimbangan [2]. Asumsi: penerapannya pada penjemuran dan tingkat Rendah"),
     "Aturan R3": ("hujan Tidak, kelembapan Kering, awan Cerah → Tinggi", "Fakta + asumsi", "Fakta: radiasi lebih besar saat langit kurang berawan [3]. Asumsi: tingkat Tinggi"),
     "Aturan R4": ("hujan Tidak, kelembapan Sedang, awan Cerah → Tinggi", "Fakta + asumsi", "Fakta: arah pengaruh [2][3]. Asumsi: tingkat Tinggi"),
-    "Aturan R5": ("hujan Tidak, kelembapan Kering, awan Berawan → Sedang", "Fakta + asumsi", "Fakta: awan mengurangi radiasi [3]. Asumsi: tingkat Sedang"),
-    "Aturan R6": ("hujan Tidak, kelembapan Sedang, awan Berawan → Sedang", "Fakta + asumsi", "Sama seperti R5; paling lemah saat awan mendekati 100% [8]"),
+    "Aturan R5": ("hujan Tidak, kelembapan Kering, awan Berawan → Rendah", "Fakta + asumsi", "Fakta: langit tertutup penuh hanya meneruskan sekitar 25% radiasi langit cerah [8]. Asumsi: tingkat Rendah"),
+    "Aturan R6": ("hujan Tidak, kelembapan Sedang, awan Berawan → Rendah", "Fakta + asumsi", "Sama seperti R5"),
     "Batas label Cukup": ("40", "Asumsi", "Tidak ada sumber"),
     "Batas label Layak": ("65", "Asumsi", "Tidak ada sumber"),
     "Target lama jemur (hari)": ("3,5", "Asumsi", "Titik tengah 3–4 hari [5]"),
-    "Kadar air target": ("14% (SNI 01-0224-1987)", "Fakta", "Standar mutu gabah [9]"),
+    "Kadar air target": ("14% (SNI 224:2023)", "Fakta", "Kadar air maksimum gabah kering giling mutu Premium dan Medium I [9]"),
     "Ambang tunda": ("0,5", "Asumsi", "Tidak ada sumber"),
     "Skor bernilai 0 hari": ("15,5", "Asumsi", "Konversi skor ke hari tidak punya sumber"),
     "Skor bernilai 1 hari": ("50", "Asumsi", "Konversi skor ke hari tidak punya sumber"),
@@ -46,6 +46,8 @@ def angka(nilai):
 
 
 def titik(nilai):
+    if callable(nilai):
+        return "rumus; " + "; ".join(f"μ({x}) = {angka(round(nilai(x), 3))}" for x in (50, 80, 100))
     return "(" + "; ".join(angka(n) for n in nilai) + ")"
 
 
